@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>LAYERED PARK | Urban Cognition Interface</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#020611;
+  font-family:'Noto Sans JP',sans-serif;
+  color:white;
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at center,
+      transparent 0%,
+      rgba(2,6,17,0.1) 40%,
+      rgba(2,6,17,0.7) 100%);
+}
+
+.ui{
+  position:fixed;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+}
+
+.top-label{
+  position:absolute;
+  top:40px;
+  left:40px;
+  font-size:12px;
+  letter-spacing:0.28em;
+  color:rgba(141,216,255,0.72);
+}
+
+.progress{
+  position:absolute;
+  right:32px;
+  top:50%;
+  transform:translateY(-50%);
+  width:2px;
+  height:200px;
+  background:rgba(255,255,255,0.08);
+}
+
+.progress-bar{
+  width:100%;
+  height:0%;
+  background:#8dd8ff;
+  box-shadow:0 0 20px rgba(141,216,255,0.6);
+}
+
+.content{
+  position:absolute;
+  left:8vw;
+  bottom:12vh;
+  max-width:900px;
+}
+
+.stage{
+  position:absolute;
+  opacity:0;
+  transform:translateY(30px);
+  transition:
+    opacity 1.6s cubic-bezier(.16,1,.3,1),
+    transform 1.6s cubic-bezier(.16,1,.3,1);
+}
+
+.stage.active{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.stage-label{
+  font-size:12px;
+  letter-spacing:0.25em;
+  color:#8dd8ff;
+  margin-bottom:24px;
+  opacity:0.8;
+}
+
+.stage-title{
+  font-size:clamp(54px,9vw,140px);
+  line-height:0.88;
+  letter-spacing:-0.05em;
+  margin-bottom:32px;
+}
+
+.stage-text{
+  font-size:clamp(18px,2vw,28px);
+  line-height:1.9;
+  color:rgba(255,255,255,0.78);
+  max-width:760px;
+}
+
+.word{
+  position:absolute;
+  color:rgba(141,216,255,0.22);
+  font-size:14px;
+  letter-spacing:0.1em;
+  white-space:nowrap;
+  pointer-events:none;
+  transition:opacity 1s;
+}
+
+.center-orb{
+  position:fixed;
+  left:50%;
+  top:50%;
+  width:18px;
+  height:18px;
+  margin-left:-9px;
+  margin-top:-9px;
+  border-radius:50%;
+  background:#8dd8ff;
+  box-shadow:
+    0 0 30px rgba(141,216,255,0.9),
+    0 0 80px rgba(141,216,255,0.5);
+  z-index:2;
+  opacity:0.7;
+}
+
+.center-orb::before{
+  content:"";
+  position:absolute;
+  inset:-60px;
+  border-radius:50%;
+  border:1px solid rgba(141,216,255,0.12);
+  animation:pulse 6s infinite;
+}
+
+.scroll-guide{
+  position:fixed;
+  bottom:32px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:11px;
+  letter-spacing:0.28em;
+  color:rgba(255,255,255,0.42);
+  z-index:3;
+}
+
+@keyframes pulse{
+
+  0%{
+    transform:scale(0.6);
+    opacity:0.4;
+  }
+
+  100%{
+    transform:scale(1.8);
+    opacity:0;
+  }
+
+}
+
+@media(max-width:768px){
+
+  .content{
+    left:10vw;
+    right:10vw;
+    bottom:14vh;
+  }
+
+  .stage-title{
+    font-size:64px;
+  }
+
+  .stage-text{
+    font-size:18px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="scene"></canvas>
+
+<div class="overlay"></div>
+
+<div class="center-orb"></div>
+
+<div class="ui">
+
+  <div class="top-label">
+    URBAN COGNITION INTERFACE
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar"></div>
+  </div>
+
+  <div class="content">
+
+    <div class="stage active" data-stage="0">
+
+      <div class="stage-label">
+        PHYSICAL LAYER
+      </div>
+
+      <div class="stage-title">
+        Shared<br>
+        Reality
+      </div>
+
+      <div class="stage-text">
+        都市はまず、
+        共有された物理空間として存在している。
+      </div>
+
+    </div>
+
+    <div class="stage" data-stage="1">
+
+      <div class="stage-label">
+        COGNITION LAYER
+      </div>
+
+      <div class="stage-title">
+        Invisible<br>
+        Layer
+      </div>
+
+      <div class="stage-text">
+        音声MRによって、
+        都市に個別最適化された認知が重なり始める。
+      </div>
+
+    </div>
+
+    <div class="stage" data-stage="2">
+
+      <div class="stage-label">
+        ALLIANCE LAYER
+      </div>
+
+      <div class="stage-title">
+        Human<br>
+        Resonance
+      </div>
+
+      <div class="stage-text">
+        人間の凹凸は、
+        欠損ではなく、
+        接続資源へ変わる。
+      </div>
+
+    </div>
+
+    <div class="stage" data-stage="3">
+
+      <div class="stage-label">
+        TIME LAYER
+      </div>
+
+      <div class="stage-title">
+        Memory<br>
+        Constellation
+      </div>
+
+      <div class="stage-text">
+        都市は空間ではなく、
+        時間と記憶のインターフェースになる。
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="scroll-guide">
+    SCROLL TO DIVE
+  </div>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+
+let w = canvas.width = innerWidth;
+let h = canvas.height = innerHeight;
+
+window.addEventListener("resize",()=>{
+
+  w = canvas.width = innerWidth;
+  h = canvas.height = innerHeight;
+
+});
+
+const particles = [];
+const WORDS = [
+  "memory",
+  "emotion",
+  "navigation",
+  "resonance",
+  "voice",
+  "alliance",
+  "care",
+  "story",
+  "urban",
+  "layer",
+  "signal"
+];
+
+for(let i=0;i<420;i++){
+
+  particles.push({
+
+    x:Math.random()*w,
+    y:Math.random()*h,
+    z:Math.random()*2000,
+
+    size:Math.random()*2.5,
+
+    speed:Math.random()*0.4 + 0.05,
+
+    alpha:Math.random()*0.5,
+
+    angle:Math.random()*Math.PI*2,
+
+    radius:Math.random()*300
+
+  });
+
+}
+
+let scroll = 0;
+let targetScroll = 0;
+
+window.addEventListener("wheel",(e)=>{
+
+  targetScroll += e.deltaY * 0.0015;
+
+  targetScroll = Math.max(0,Math.min(3,targetScroll));
+
+});
+
+function lerp(a,b,t){
+  return a + (b-a)*t;
+}
+
+function draw(){
+
+  scroll = lerp(scroll,targetScroll,0.05);
+
+  ctx.clearRect(0,0,w,h);
+
+  const stage = Math.floor(scroll);
+
+  particles.forEach((p,i)=>{
+
+    if(stage === 0){
+
+      p.y += p.speed;
+
+    }
+
+    if(stage === 1){
+
+      p.angle += 0.002;
+
+      p.x += Math.cos(p.angle)*0.3;
+      p.y += Math.sin(p.angle)*0.3;
+
+    }
+
+    if(stage === 2){
+
+      const cx = w/2;
+      const cy = h/2;
+
+      p.x += (cx - p.x) * 0.0008;
+      p.y += (cy - p.y) * 0.0008;
+
+    }
+
+    if(stage === 3){
+
+      p.angle += 0.001;
+
+      p.x = w/2 + Math.cos(p.angle+i)*p.radius;
+      p.y = h/2 + Math.sin(p.angle+i)*p.radius;
+
+    }
+
+    if(p.y > h+100){
+      p.y = -100;
+    }
+
+    ctx.beginPath();
+
+    const glow = 0.2 + scroll*0.12;
+
+    ctx.fillStyle =
+      `rgba(141,216,255,${p.alpha + glow})`;
+
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+
+    ctx.fill();
+
+  });
+
+  drawConnections(stage);
+
+  updateStages();
+
+  requestAnimationFrame(draw);
+
+}
+
+function drawConnections(stage){
+
+  if(stage < 2) return;
+
+  ctx.strokeStyle = "rgba(141,216,255,0.06)";
+  ctx.lineWidth = 1;
+
+  for(let i=0;i<particles.length;i+=12){
+
+    for(let j=i+1;j<particles.length;j+=24){
+
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+
+      const dist = Math.sqrt(dx*dx+dy*dy);
+
+      if(dist < 120){
+
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x,particles[i].y);
+        ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.stroke();
+
+      }
+
+    }
+  }
+
+}
+
+function updateStages(){
+
+  const stages = document.querySelectorAll(".stage");
+
+  stages.forEach((s,i)=>{
+
+    s.classList.remove("active");
+
+    if(i === Math.floor(scroll)){
+      s.classList.add("active");
+    }
+
+  });
+
+  document.querySelector(".progress-bar").style.height =
+    ((scroll/3)*100)+"%";
+
+}
+
+draw();
+
+WORDS.forEach((word,i)=>{
+
+  const div = document.createElement("div");
+
+  div.className = "word";
+
+  div.innerText = word;
+
+  div.style.left = Math.random()*100+"vw";
+  div.style.top = Math.random()*100+"vh";
+
+  div.style.animation =
+    `pulse ${8+Math.random()*8}s infinite`;
+
+  document.body.appendChild(div);
+
+});
+
+</script>
+
+</body>
+</html>
